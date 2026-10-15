@@ -1,0 +1,12 @@
+{
+  "name": "enterprise-emr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise EMR - Appointment Management Module",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server run test"
+  }
+}
