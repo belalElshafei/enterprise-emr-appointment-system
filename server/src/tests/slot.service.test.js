@@ -113,4 +113,59 @@ describe('Slot Generation Service', () => {
     expect(merged[1].appointmentId).toBe('appt_123');
     expect(merged[2].status).toBe('AVAILABLE');
   });
+
+  it('generates exact 15-minute stepping slots (09:00-10:00 => 09:00, 09:15, 09:30, 09:45)', () => {
+    const schedule = {
+      slotDurationMinutes: 15,
+      workingDays: [
+        {
+          day: 'monday',
+          isActive: true,
+          sessions: [{ name: 'Morning', start: '09:00', end: '10:00' }],
+          breaks: [],
+        },
+      ],
+    };
+
+    const slots = generateSlots(schedule, '2026-10-19');
+    expect(slots.map((s) => s.start)).toEqual(['09:00', '09:15', '09:30', '09:45']);
+    expect(slots.map((s) => s.end)).toEqual(['09:15', '09:30', '09:45', '10:00']);
+  });
+
+  it('generates exactly 3 slots for 09:00-09:50 @ 15min', () => {
+    const schedule = {
+      slotDurationMinutes: 15,
+      workingDays: [
+        {
+          day: 'monday',
+          isActive: true,
+          sessions: [{ name: 'Morning', start: '09:00', end: '09:50' }],
+          breaks: [],
+        },
+      ],
+    };
+
+    const slots = generateSlots(schedule, '2026-10-19');
+    expect(slots).toHaveLength(3);
+    expect(slots.map((s) => s.start)).toEqual(['09:00', '09:15', '09:30']);
+  });
+
+  it('guarantees slots never overlap each other', () => {
+    const schedule = {
+      slotDurationMinutes: 20,
+      workingDays: [
+        {
+          day: 'monday',
+          isActive: true,
+          sessions: [{ name: 'Clinic Hours', start: '09:00', end: '11:00' }],
+          breaks: [{ name: 'Short Break', start: '09:40', end: '10:00' }],
+        },
+      ],
+    };
+
+    const slots = generateSlots(schedule, '2026-10-19');
+    for (let i = 0; i < slots.length - 1; i++) {
+      expect(slots[i].end <= slots[i + 1].start).toBe(true);
+    }
+  });
 });

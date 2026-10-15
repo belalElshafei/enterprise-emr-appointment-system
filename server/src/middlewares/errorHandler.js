@@ -61,7 +61,6 @@ export const errorHandler = (err, req, res, next) => {
     data: {},
     meta: {
       ...(error.errors && error.errors.length > 0 ? { errors: error.errors } : {}),
-      ...(!isProd && error.stack ? { stack: error.stack } : {}),
     },
   });
 };
