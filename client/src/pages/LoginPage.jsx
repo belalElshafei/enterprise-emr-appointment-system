@@ -49,9 +49,9 @@ export const LoginPage = () => {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-600 text-white font-black text-2xl shadow-lg shadow-sky-600/30 mb-4">
             EMR
           </div>
-          <h2 className="text-2xl font-bold text-slate-900">ApexCare Clinic</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Enterprise EMR</h2>
           <p className="text-sm text-slate-500 mt-1">
-            Enterprise Appointment Management System
+            Appointment Management System
           </p>
         </div>
 

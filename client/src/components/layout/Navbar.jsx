@@ -39,8 +39,8 @@ export const Navbar = () => {
           EMR
         </div>
         <div>
-          <h1 className="text-sm font-bold text-slate-900 leading-none">ApexCare Clinic EMR</h1>
-          <p className="text-[11px] text-slate-500 mt-0.5">Appointment Management</p>
+          <h1 className="text-sm font-bold text-slate-900 leading-none">Enterprise EMR</h1>
+          <p className="text-[11px] text-slate-500 mt-0.5">Appointment Management System</p>
         </div>
       </div>
 

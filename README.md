@@ -1,6 +1,6 @@
-# Enterprise EMR – Appointment Management Module
+# Enterprise EMR Appointment Management System
 
-A production-quality Electronic Medical Record (EMR) Appointment Management Module built with **Node.js, Express, MongoDB (Mongoose), Socket.IO, React (Vite), TanStack Query, and Tailwind CSS**.
+A production-quality Electronic Medical Record (EMR) Appointment Management System built with **Node.js, Express, MongoDB (Mongoose), Socket.IO, React (Vite), TanStack Query, and Tailwind CSS**.
 
 Designed for hospital outpatient departments to eliminate double bookings, streamline scheduling workflows, enforce strict Role-Based Access Control (RBAC), and deliver real-time slot synchronization.
 

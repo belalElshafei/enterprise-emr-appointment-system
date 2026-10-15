@@ -1,7 +1,7 @@
 {
   "name": "enterprise-emr-server",
   "version": "1.0.0",
-  "description": "Enterprise EMR Appointment Management Module - Backend API",
+  "description": "Enterprise EMR Appointment Management System - Backend API",
   "type": "module",
   "main": "src/server.js",
   "scripts": {

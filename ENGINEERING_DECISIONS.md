@@ -1,6 +1,6 @@
 # Engineering Decisions & Architectural Rationale
 
-This document provides a concise, production-oriented explanation of the architectural patterns, security guarantees, performance considerations, and scaling strategies implemented in the Enterprise EMR Appointment Management Module.
+This document provides a concise, production-oriented explanation of the architectural patterns, security guarantees, performance considerations, and scaling strategies implemented in the Enterprise EMR Appointment Management System.
 
 ---
 
