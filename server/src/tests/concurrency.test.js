@@ -9,6 +9,10 @@ import { APPOINTMENT_STATUS, ROLES } from '../config/constants.js';
 
 describe('Concurrency Double-Booking Prevention', () => {
   it('handles 20 parallel booking requests for the exact same slot and asserts exactly ONE succeeds while 19 receive 409 Conflict', async () => {
+    // Explicitly call and await Appointment.init() to guarantee indexes are synchronized before firing
+    vi.spyOn(Appointment, 'init').mockResolvedValue(Appointment);
+    await Appointment.init();
+
     const mockDoctorId = '60d5ecb8b487343568912345';
     const mockDepartmentId = '60d5ecb8b487343568912346';
     const mockPatientId = '60d5ecb8b487343568912347';

@@ -23,6 +23,12 @@ export const errorHandler = (err, req, res, next) => {
     error = new ApiError(400, message);
   }
 
+  // Handle Mongoose ValidationError
+  if (err.name === 'ValidationError') {
+    const firstMessage = Object.values(err.errors || {})[0]?.message || err.message;
+    error = new ApiError(400, firstMessage);
+  }
+
   // Handle JWT errors
   if (err.name === 'JsonWebTokenError') {
     error = new ApiError(401, 'Invalid authentication token');

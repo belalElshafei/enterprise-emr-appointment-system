@@ -79,8 +79,8 @@ appointmentSchema.index(
 
 | Collection | Index | Purpose |
 |---|---|---|
-| `Appointment` | `{ doctor: 1, date: 1, slotStart: 1 }` (unique, partial) | Guarantees zero double-booking for active appointments at engine level. |
-| `Appointment` | `{ date: 1, doctor: 1 }` | Fast single-query lookup of all booked slots for a doctor on a specific date. |
+| `Appointment` | `{ doctor: 1, date: 1, slotStart: 1 }` (unique, partial) | Guarantees zero double-booking for active appointments at engine level. **Note**: Not used by slot queries because slot availability queries filter on `{ doctor, date }` rather than the exact `slotStart` equality. |
+| `Appointment` | `{ date: 1, doctor: 1 }` | Fast compound index leveraged by `GET /api/v1/slots` to retrieve all booked slots for a doctor on a specific date in one single `IXSCAN`. |
 | `Appointment` | `{ status: 1, date: 1 }` | Fast indexing for clinic dashboard queries and daily status filtering. |
 | `Appointment` | `{ patient: 1, date: -1 }` | Fast retrieval of patient appointment histories. |
 | `Appointment` | `{ patientName: 1 }`, `{ patientMobile: 1 }`, `{ doctorName: 1 }` | Instant prefix/equality search across denormalized fields. |
@@ -92,6 +92,22 @@ appointmentSchema.index(
 | `RefreshToken` | `{ tokenHash: 1 }` (unique) | Fast validation and rotation lookup. |
 | `RefreshToken` | `{ expiresAt: 1 }` (`expireAfterSeconds: 0`) | Native MongoDB TTL index; auto-deletes expired tokens without cron jobs. |
 | `AuditLog` | `{ entity: 1, entityId: 1 }`, `{ user: 1, timestamp: -1 }` | Fast audit inspections per entity and chronological staff activity reviews. |
+
+### Technical Decision Deep-Dives:
+
+1. **Why `bcryptjs` over Native `bcrypt`?**
+   - `bcryptjs` is a zero-dependency pure JavaScript implementation. It eliminates native C++ toolchain build dependencies (`node-gyp`, Python, Visual C++ Build Tools on Windows) that frequently break Docker Alpine container builds and cross-platform developer onboarding, while still providing identical cryptographic security with configurable work factors (salt rounds 12).
+
+2. **Index Usage: Why the Partial Unique Index Is NOT Used by the Slots Query**
+   - The partial unique index `{ doctor: 1, date: 1, slotStart: 1 }` is an equality compound index designed specifically for insert conflict detection when all three fields are provided.
+   - When retrieving all slots for a day, the query searches for `{ date, doctor, status: { $in: [...] } }` without specifying `slotStart`. MongoDB's query optimizer therefore selects the compound index `{ date: 1, doctor: 1 }` (`IXSCAN`), which provides optimal range scanning across that day's appointments.
+
+3. **Cookie `SameSite` & Security Assumptions**
+   - In development mode (`NODE_ENV === 'development'`), `SameSite=Lax` and `secure: false` are configured so that the browser can exchange cookies across local development origins (`http://localhost:5173` to `http://localhost:5000`).
+   - In production mode (`NODE_ENV === 'production'`), `SameSite=Strict` and `secure: true` (HTTPS only) are enforced, preventing Cross-Site Request Forgery (CSRF) and cookie transmission over unencrypted channels.
+
+4. **Single-Timezone Clinic Assumption**
+   - The system is architected around a unified clinical operating timezone (`CLINIC_TIMEZONE=Asia/Kolkata`). Hospital clinics operate under fixed local operational shifts regardless of patient geographic origin. Storing canonical dates (`YYYY-MM-DD`) and times (`HH:mm`) avoids UTC offset shifts across Daylight Saving Time boundaries.
 
 ---
 

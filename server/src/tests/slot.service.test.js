@@ -168,4 +168,31 @@ describe('Slot Generation Service', () => {
       expect(slots[i].end <= slots[i + 1].start).toBe(true);
     }
   });
+
+  it('generates exactly 28 slots for 09:00-12:00 & 13:00-17:00 with break 12:00-13:00 @ 15min and none in 12:00-13:00', () => {
+    const schedule = {
+      slotDurationMinutes: 15,
+      workingDays: [
+        {
+          day: 'monday',
+          isActive: true,
+          sessions: [
+            { name: 'Morning Session', start: '09:00', end: '12:00' },
+            { name: 'Afternoon Session', start: '13:00', end: '17:00' },
+          ],
+          breaks: [{ name: 'Lunch Break', start: '12:00', end: '13:00' }],
+        },
+      ],
+    };
+
+    const slots = generateSlots(schedule, '2026-10-19');
+    // Morning: 3 hours * 4 = 12 slots (09:00 to 11:45)
+    // Afternoon: 4 hours * 4 = 16 slots (13:00 to 16:45)
+    // Total = 28 slots
+    expect(slots).toHaveLength(28);
+
+    // Verify none in 12:00-13:00
+    const lunchBreakSlots = slots.filter((s) => s.start >= '12:00' && s.start < '13:00');
+    expect(lunchBreakSlots).toHaveLength(0);
+  });
 });
